@@ -10,6 +10,6 @@ window.SITE_CONFIG = {
   time: "19:00",
   whatsapp: "",
   whishName: "",
-  whishNumber: "",
+  whishNumber: "+96176730013",
   rsvpEndpoint: "/api/rsvp",
 };
