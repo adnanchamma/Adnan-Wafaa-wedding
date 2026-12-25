@@ -11,5 +11,5 @@ window.SITE_CONFIG = {
   whatsapp: "",
   whishName: "",
   whishNumber: "",
-  rsvpEndpoint: ""
+  rsvpEndpoint: "/api/rsvp",
 };
