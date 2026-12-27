@@ -354,8 +354,61 @@
     }
   };
 
+  /* confirmation card shown in place of the form once the reply is saved */
+  const thanks = document.createElement("div");
+  thanks.setAttribute("role", "status");
+  thanks.tabIndex = -1;
+  thanks.style.cssText =
+    "display:none;margin:18px 0 0;padding:28px 18px;border:1px solid var(--dgold);text-align:center";
+  thanks.innerHTML =
+    '<svg width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:0 auto;color:var(--dgold)"><circle cx="36" cy="36" r="33"/><path d="M22 37l10 10 19-21"/></svg>' +
+    '<h3 class="title" style="margin:14px 0 6px">Thank you</h3>' +
+    '<p class="lede">Your reply has been received</p>' +
+    '<p data-recap style="margin:8px 0 18px;font-size:19px"></p>' +
+    '<button type="button" class="btn">Change my reply</button>';
+  $("rf").after(thanks);
+  const fine = document.querySelector("#rsvp .fine");
+
+  const showThanks = (show) => {
+    $("rf").style.display = show ? "none" : "";
+    if (fine) fine.style.display = show ? "none" : "";
+    thanks.style.display = show ? "block" : "none";
+  };
+  const celebrate = () => {
+    thanks.querySelector("[data-recap]").textContent = attending()
+      ? "See you there · " + guestLabel(Number(select.value))
+      : "You will be missed";
+    $("r-err").textContent = "";
+    showThanks(true);
+    thanks.focus({ preventScroll: true });
+    thanks.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (
+      thanks.animate &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      thanks.animate(
+        [
+          { opacity: 0, transform: "scale(.85)" },
+          { opacity: 1, transform: "scale(1)" },
+        ],
+        { duration: 500, easing: "cubic-bezier(.2,1.4,.4,1)" },
+      );
+    }
+  };
+  thanks.querySelector("button").addEventListener("click", () => {
+    showThanks(false);
+  });
+
+  const setBusy = (busy) => {
+    sending = busy;
+    const btn = $("r-send");
+    btn.setAttribute("aria-disabled", String(busy));
+    btn.style.opacity = busy ? "0.5" : "";
+    btn.style.pointerEvents = busy ? "none" : "";
+  };
+
   const sendToBackend = async () => {
-    sending = true;
+    setBusy(true);
     $("r-err").textContent = "Sending…";
     try {
       const res = await fetch(CONFIG.rsvpEndpoint, {
@@ -370,11 +423,11 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      $("r-err").textContent = "Thank you, your reply has been received";
+      celebrate();
     } catch (err) {
       $("r-err").textContent = ERRORS[err.message] || FAILED;
     } finally {
-      sending = false;
+      setBusy(false);
     }
   };
 
