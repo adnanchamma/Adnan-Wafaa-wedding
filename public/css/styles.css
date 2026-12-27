@@ -387,7 +387,7 @@ body:not(.sealed) .mus.ok {
 }
 .cc-v {
   display: block;
-  width: 48cqw;
+  width: 46cqw;
   max-width: none;
   margin: 0 -3cqw;
   aspect-ratio: 1408/410;
@@ -398,7 +398,7 @@ body:not(.sealed) .mus.ok {
   color: #8c7556;
 }
 .cc-inv {
-  margin-top: 5cqw;
+  margin-top: 2.5cqw;
   font-size: max(12.5px, 2.75cqw);
   line-height: 1.95;
   color: #6b5536;
