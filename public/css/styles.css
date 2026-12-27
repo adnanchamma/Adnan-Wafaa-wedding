@@ -436,7 +436,7 @@ body:not(.sealed) .mus.ok {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   column-gap: 2.6cqw;
-  margin-top: 5cqw;
+  margin-top: 2.5cqw;
 }
 .cc-info div {
   display: flex;
