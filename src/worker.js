@@ -6,7 +6,7 @@ const TOKEN_FORMAT = /^[A-Za-z0-9_-]{12,64}$/;
 const MAX_MESSAGE = 500;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
       if (url.pathname === "/api/health" && request.method === "GET") {
@@ -16,7 +16,7 @@ export default {
         return await getInvite(url, env);
       }
       if (url.pathname === "/api/rsvp" && request.method === "POST") {
-        return await postRsvp(request, env);
+        return await postRsvp(request, env, ctx);
       }
       return json({ error: "not_found" }, 404);
     } catch (err) {
@@ -40,7 +40,7 @@ async function getInvite(url, env) {
 }
 
 // POST /api/rsvp  { token, attending, guests, message }
-async function postRsvp(request, env) {
+async function postRsvp(request, env, ctx) {
   if (!request.headers.get("content-type")?.startsWith("application/json")) {
     return json({ error: "bad_request" }, 415);
   }
@@ -83,7 +83,29 @@ async function postRsvp(request, env) {
     }),
   });
 
+  // sent in the background: an email failure never blocks the reply
+  ctx.waitUntil(
+    notify(env, { name: guest.name, attending, guests: count, message: text }),
+  );
+
   return json({ ok: true });
+}
+
+// Calls the Apps Script web app that emails the couple.
+async function notify(env, reply) {
+  if (!env.NOTIFY_URL) return;
+  try {
+    const res = await fetch(env.NOTIFY_URL, {
+      method: "POST",
+      body: JSON.stringify({ secret: env.NOTIFY_SECRET, ...reply }),
+    });
+    const result = await res.text();
+    if (result !== "ok") {
+      console.error(`notify failed: ${res.status} ${result.slice(0, 200)}`);
+    }
+  } catch (err) {
+    console.error("notify failed:", err.message);
+  }
 }
 
 async function findGuest(token, env) {
