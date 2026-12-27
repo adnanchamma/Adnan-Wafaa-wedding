@@ -74,8 +74,8 @@
       <li><a href="#venue" aria-label="Venue"></a></li>
       <li><a href="#program" aria-label="Event schedule"></a></li>
       <li><a href="#countdown" aria-label="Countdown"></a></li>
-      <li><a href="#rsvp" aria-label="RSVP"></a></li>
       <li><a href="#gift" aria-label="Gift"></a></li>
+      <li><a href="#rsvp" aria-label="RSVP"></a></li>
       <li><a href="#pairs" aria-label="Closing verse"></a></li>
     </ul>
 
@@ -677,7 +677,53 @@
         </div>
       </section>
 
-      <!-- PAGE 5: RSVP & wishes -->
+      <!-- PAGE 5: gift -->
+      <section class="page" id="gift">
+        <div class="card">
+          <svg
+            width="42"
+            height="42"
+            viewBox="0 0 44 44"
+            fill="none"
+            stroke="#A6844C"
+            stroke-width="1.2"
+            aria-hidden="true"
+            style="margin: 0 auto 4px; display: block"
+          >
+            <rect x="7" y="18" width="30" height="20" />
+            <rect x="5" y="12" width="34" height="7" />
+            <path
+              d="M22 12v26M22 12c-3-7-11-8-11-3s8 3 11 3zM22 12c3-7 11-8 11-3s-8 3-11 3z"
+            />
+          </svg>
+          <p class="label">Gifts</p>
+          <h2 class="title">Your presence is our gift</h2>
+          <p class="lede" style="font-style: normal">
+            Having you with us is all we wish for. Should you wish to bless us
+            with a gift, you may send it through Whish Money.
+          </p>
+          <div class="tag">
+            <p class="label" style="font-size: 12px">Whish Account</p>
+            <!--<p style="margin-top: 6px; font-size: 19px" id="w-name">
+              Account holder to be added
+            </p>-->
+            <p class="acct" id="w-num">Account number to be added</p>
+            <button type="button" class="btn" id="w-copy">Copy number</button>
+            <p
+              id="w-done"
+              style="
+                margin-top: 10px;
+                font-size: 16px;
+                color: var(--dgold);
+                min-height: 1.3em;
+              "
+              aria-live="polite"
+            ></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 6: RSVP & wishes -->
       <section class="page" id="rsvp">
         <div class="card">
           <p class="label">Kindly reply before June 1st</p>
@@ -685,7 +731,7 @@
           <p class="lede">and leave a few words for the newlyweds</p>
           <form id="rf" novalidate>
             <label class="fl" for="r-name"
-              >Dear,<input
+              >Dear<input
                 type="text"
                 id="r-name"
                 autocomplete="name"
@@ -741,52 +787,6 @@
               >Send my response</a
             >
           </form>
-        </div>
-      </section>
-
-      <!-- PAGE 6: gift -->
-      <section class="page" id="gift">
-        <div class="card">
-          <svg
-            width="42"
-            height="42"
-            viewBox="0 0 44 44"
-            fill="none"
-            stroke="#A6844C"
-            stroke-width="1.2"
-            aria-hidden="true"
-            style="margin: 0 auto 4px; display: block"
-          >
-            <rect x="7" y="18" width="30" height="20" />
-            <rect x="5" y="12" width="34" height="7" />
-            <path
-              d="M22 12v26M22 12c-3-7-11-8-11-3s8 3 11 3zM22 12c3-7 11-8 11-3s-8 3-11 3z"
-            />
-          </svg>
-          <p class="label">Gifts</p>
-          <h2 class="title">Your presence is our gift</h2>
-          <p class="lede" style="font-style: normal">
-            Having you with us is all we wish for. Should you wish to bless us
-            with a gift, you may send it through Whish Money.
-          </p>
-          <div class="tag">
-            <p class="label" style="font-size: 12px">Whish Account</p>
-            <!--<p style="margin-top: 6px; font-size: 19px" id="w-name">
-              Account holder to be added
-            </p>-->
-            <p class="acct" id="w-num">Account number to be added</p>
-            <button type="button" class="btn" id="w-copy">Copy number</button>
-            <p
-              id="w-done"
-              style="
-                margin-top: 10px;
-                font-size: 16px;
-                color: var(--dgold);
-                min-height: 1.3em;
-              "
-              aria-live="polite"
-            ></p>
-          </div>
         </div>
       </section>
 
