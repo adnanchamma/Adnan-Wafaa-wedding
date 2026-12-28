@@ -207,7 +207,7 @@ textarea:focus-visible {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(44% + clamp(118px, 23vw, 200px));
+  top: calc(44% + clamp(92px, 18vw, 165px));
   text-align: center;
   color: #4e3d22;
   transition: opacity 0.4s;
@@ -218,8 +218,11 @@ textarea:focus-visible {
     cursive;
   color: #6e5329;
 }
+.env-cap .n {
+  margin-top: 14px;
+}
 .env-cap .h {
-  margin-top: 10px;
+  margin-top: 0;
   font-size: 17px;
   font-style: italic;
   letter-spacing: 0.04em;
@@ -379,38 +382,45 @@ body:not(.sealed) .mus.ok {
 }
 .cc-box {
   position: absolute;
-  left: 29cqw;
-  width: 44cqw;
-  top: 23cqw;
+  left: 22cqw;
+  width: 56cqw;
+  top: 17cqw;
   font-family: "IBM Plex Sans Arabic", Amiri, sans-serif;
   font-weight: 300;
 }
 .cc-v {
   display: block;
-  width: 46cqw;
+  width: 38cqw;
   max-width: none;
-  margin: 0 -3cqw;
+  margin: 0 auto;
+  transform: translateX(2.5cqw);
   aspect-ratio: 1408/410;
 }
 .cc-ref {
-  margin-top: 1.6cqw;
+  margin-top: 1.4cqw;
+  transform: translateX(2.5cqw);
   font-size: max(10px, 2.4cqw);
   color: #8c7556;
 }
 .cc-inv {
   margin-top: 2.5cqw;
-  font-size: max(12.5px, 2.75cqw);
+  font-size: max(13.5px, 3.05cqw);
   line-height: 1.95;
   color: #6b5536;
 }
 .cc-inv span {
   letter-spacing: 0.04em;
 }
+.cc-inv .one {
+  display: block;
+  white-space: nowrap;
+}
 .cc-names {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.4cqw;
+  gap: 2.6cqw;
+  transform: translateX(1.8cqw);
   margin-top: 4.2cqw;
   font-weight: 300;
   font-size: max(13px, 3.9cqw);
@@ -419,24 +429,30 @@ body:not(.sealed) .mus.ok {
   white-space: nowrap;
 }
 .cc-mono {
-  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
   flex: none;
-  width: 8.6cqw;
   height: 9.6cqw;
   font-family: "Pinyon Script", cursive;
   color: #8a6a36;
   direction: ltr;
 }
 .cc-mono span {
-  position: absolute;
+  position: static;
   font-size: 6.6cqw;
   line-height: 1;
+}
+.cc-mono span + span {
+  margin-top: 2.6cqw;
+  margin-left: -0.9cqw;
 }
 .cc-info {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 2.6cqw;
-  margin-top: 2.5cqw;
+  column-gap: 2cqw;
+  width: 42cqw;
+  margin: 3.4cqw auto 0;
+  transform: translateX(var(--info-x, 3cqw));
 }
 .cc-info div {
   display: flex;
@@ -456,7 +472,8 @@ body:not(.sealed) .mus.ok {
   margin-bottom: 1.2cqw;
 }
 .cc-close {
-  margin-top: 5cqw;
+  margin-top: 6cqw;
+  transform: translateX(var(--close-x, 3.5cqw));
   font-weight: 300;
   font-size: max(12.5px, 3.5cqw);
   color: #7a5a30;
@@ -833,6 +850,13 @@ fieldset {
   min-height: 1.2em;
   margin-top: -8px;
 }
+.due {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e1a16;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
 .fine {
   margin-top: 14px;
   font-size: 15px;
@@ -879,6 +903,28 @@ fieldset {
   left: 10%;
   right: 10%;
   top: 9%;
+}
+.bq-v {
+  display: block;
+  width: 48cqw;
+  margin: 0 auto;
+  aspect-ratio: 1184/415;
+}
+.bq-ref {
+  margin-top: 3cqw;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: max(12px, 3.2cqw);
+  color: var(--dgold);
+}
+.bq-tr {
+  margin-top: 1.2cqw;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: max(13px, 3.4cqw);
+  color: var(--ink);
 }
 footer {
   padding: 28px 16px calc(48px + env(safe-area-inset-bottom));
