@@ -345,10 +345,16 @@
       if (prev) {
         $(prev.attending ? "r-yes" : "r-no").checked = true;
         $("r-msg").value = prev.message;
-        $("r-err").textContent = "We have your reply, you can update it here";
       }
       if (guest.closed) $("r-err").textContent = ERRORS.closed;
       showCount();
+      // already replied: show the confirmation card instead of the form
+      if (prev) {
+        fillRecap();
+        // once replies are closed, the answer can no longer be changed
+        if (guest.closed) thanks.querySelector("button").style.display = "none";
+        showThanks(true);
+      }
     } catch (err) {
       loadError = ERRORS[err.message] || FAILED;
       // an unknown link is only reported when the guest presses send
@@ -376,10 +382,13 @@
     if (fine) fine.style.display = show ? "none" : "";
     thanks.style.display = show ? "block" : "none";
   };
-  const celebrate = () => {
+  const fillRecap = () => {
     thanks.querySelector("[data-recap]").textContent = attending()
       ? "See you there · " + guestLabel(Number(select.value))
       : "You will be missed";
+  };
+  const celebrate = () => {
+    fillRecap();
     $("r-err").textContent = "";
     showThanks(true);
     thanks.focus({ preventScroll: true });
