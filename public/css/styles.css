@@ -930,3 +930,53 @@ footer {
   padding: 28px 16px calc(48px + env(safe-area-inset-bottom));
   text-align: center;
 }
+
+/* EN / AR toggle on the RSVP and gift cards */
+.lang {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: -14px 0 18px;
+}
+.lang button {
+  min-width: 72px;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--dgold);
+  font:
+    600 14px/1 "Cormorant Garamond",
+    Amiri,
+    serif;
+  cursor: pointer;
+}
+.lang button[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
+}
+
+/* Arabic: its own fonts, and no letter spacing (it breaks the joined letters) */
+.card[lang="ar"],
+.card[lang="ar"] :is(input, textarea, select, .btn) {
+  font-family: "IBM Plex Sans Arabic", Amiri, sans-serif;
+}
+.card[lang="ar"] * {
+  letter-spacing: 0;
+}
+.card[lang="ar"] .title {
+  font-family: "Aref Ruqaa", Amiri, serif;
+  font-size: clamp(32px, 9vw, 40px);
+  line-height: 1.5;
+}
+.card[lang="ar"] :is(.lede, input::placeholder, textarea::placeholder) {
+  font-style: normal;
+}
+.card[lang="ar"] :is(.label, .fl, .btn) {
+  font-size: 16px;
+}
+.card[lang="ar"] form {
+  text-align: right;
+}

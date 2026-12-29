@@ -247,6 +247,81 @@
   document.querySelectorAll("main section").forEach((s) => io.observe(s));
 
   /* RSVP */
+
+  /* language of the RSVP and gift blocks: English comes from index.html, Arabic from here */
+  const AR = {
+    due: "يرجى الردّ قبل ١ حزيران",
+    rsvpTitle: "تأكيد الحضور",
+    rsvpLede: "واتركوا بضع كلمات للعروسين",
+    dear: "حضرة",
+    namePh: "الاسم الكامل",
+    attend: "هل ستحضرون؟",
+    yes: "يسعدنا الحضور",
+    no: "نعتذر عن الحضور",
+    count: "اختاروا عدد الحاضرين",
+    msg: "رسالتكم لعدنان ووفاء",
+    msgPh: "أمنياتكم…",
+    send: "إرسال الردّ",
+    gifts: "الهدايا",
+    giftTitle: "حضوركم هو هديّتنا",
+    giftLede:
+      "كلّ ما نتمنّاه هو أن تكونوا معنا. وإن رغبتم بتقديم هديّة، يمكنكم إرسالها عبر Whish Money.",
+    account: "حساب Whish",
+    copy: "نسخ الرقم",
+  };
+  const TEXT = {
+    en: {
+      thanks: "Thank you",
+      received: "Your reply has been received",
+      change: "Change my reply",
+      there: "See you there",
+      missed: "You will be missed",
+      invalid_link:
+        "An error occurred, please contact the person who sent you the link",
+      closed: "Replies are now closed",
+      invalid_guest_count: "Please choose the number of guests again",
+      message_too_long: "Your message is too long",
+      failed: "Something went wrong, please try again",
+      noToken: "Please open the personal link you received",
+      loading: "Loading your invitation…",
+      sending: "Sending…",
+      addName: "Please add your name",
+      soon: "RSVP replies open soon",
+      numberSoon: "Number coming soon",
+      copied: "Copied",
+      hold: "Press and hold the number to copy it",
+    },
+    ar: {
+      thanks: "شكرًا لكم",
+      received: "وصلنا ردّكم",
+      change: "تعديل الردّ",
+      there: "نراكم هناك",
+      missed: "سنفتقدكم",
+      invalid_link: "حدث خطأ، يرجى التواصل مع الشخص الذي أرسل لكم الرابط",
+      closed: "انتهت مهلة الردّ",
+      invalid_guest_count: "يرجى اختيار عدد الحاضرين من جديد",
+      message_too_long: "الرسالة طويلة جدًا",
+      failed: "حدث خطأ، يرجى المحاولة مجددًا",
+      noToken: "يرجى فتح الرابط الشخصي الذي وصلكم",
+      loading: "جارٍ تحميل دعوتكم…",
+      sending: "جارٍ الإرسال…",
+      addName: "يرجى كتابة الاسم",
+      soon: "يُفتح باب الردّ قريبًا",
+      numberSoon: "الرقم قريبًا",
+      copied: "تمّ النسخ",
+      hold: "اضغطوا مطوّلًا على الرقم لنسخه",
+    },
+  };
+  let lang = "en";
+  try {
+    if (localStorage.getItem("lang") === "ar") lang = "ar";
+  } catch (e) {}
+  const t = (key) => TEXT[lang][key];
+  // status lines remember their key, so they follow the toggle
+  const say = (id, key) => {
+    $(id).dataset.key = key;
+    $(id).textContent = key ? t(key) : "";
+  };
   const select = $("r-count");
   // the picklist takes the same look as the name field
   const look = getComputedStyle($("r-name"));
@@ -269,7 +344,12 @@
   });
 
   const attending = () => $("r-yes").checked;
-  const guestLabel = (n) => n + (n === 1 ? " guest" : " guests");
+  const guestLabel = (n) => {
+    if (lang === "en") return n + (n === 1 ? " guest" : " guests");
+    if (n === 1) return "شخص واحد";
+    if (n === 2) return "شخصان";
+    return n + (n <= 10 ? " أشخاص" : " شخصًا");
+  };
   const setOptions = (max, chosen) => {
     select.replaceChildren(
       ...Array.from(
@@ -310,24 +390,16 @@
 
   /* personal link: https://site/?i=TOKEN */
   const token = new URLSearchParams(location.search).get("i");
-  const ERRORS = {
-    invalid_link:
-      "An error occurred, please contact the person who sent you the link",
-    closed: "Replies are now closed",
-    invalid_guest_count: "Please choose the number of guests again",
-    message_too_long: "Your message is too long",
-  };
-  const FAILED = "Something went wrong, please try again";
   let guest = null,
     loadError = "",
     sending = false;
 
   const loadInvite = async () => {
     if (!token) {
-      loadError = "Please open the personal link you received";
+      loadError = "noToken";
       return;
     }
-    loadError = "Loading your invitation…";
+    loadError = "loading";
     try {
       const url =
         CONFIG.rsvpEndpoint.replace(/rsvp$/, "invite") +
@@ -346,7 +418,7 @@
         $(prev.attending ? "r-yes" : "r-no").checked = true;
         $("r-msg").value = prev.message;
       }
-      if (guest.closed) $("r-err").textContent = ERRORS.closed;
+      if (guest.closed) say("r-err", "closed");
       showCount();
       // already replied: show the confirmation card instead of the form
       if (prev) {
@@ -356,9 +428,9 @@
         showThanks(true);
       }
     } catch (err) {
-      loadError = ERRORS[err.message] || FAILED;
+      loadError = TEXT.en[err.message] ? err.message : "failed";
       // an unknown link is only reported when the guest presses send
-      if (err.message !== "invalid_link") $("r-err").textContent = loadError;
+      if (loadError !== "invalid_link") say("r-err", loadError);
     }
   };
 
@@ -370,10 +442,10 @@
     "display:none;margin:18px 0 0;padding:28px 18px;border:1px solid var(--dgold);text-align:center;outline:none";
   thanks.innerHTML =
     '<svg width="72" height="72" viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:0 auto;color:var(--dgold)"><circle cx="36" cy="36" r="33"/><path d="M22 37l10 10 19-21"/></svg>' +
-    '<h3 class="title" style="margin:14px 0 6px">Thank you</h3>' +
-    '<p class="lede">Your reply has been received</p>' +
+    '<h3 class="title" style="margin:14px 0 6px"></h3>' +
+    '<p class="lede"></p>' +
     '<p data-recap style="margin:8px 0 18px;font-size:19px"></p>' +
-    '<button type="button" class="btn">Change my reply</button>';
+    '<button type="button" class="btn"></button>';
   $("rf").after(thanks);
   const fine = document.querySelector("#rsvp .fine");
 
@@ -384,12 +456,12 @@
   };
   const fillRecap = () => {
     thanks.querySelector("[data-recap]").textContent = attending()
-      ? "See you there · " + guestLabel(Number(select.value))
-      : "You will be missed";
+      ? t("there") + " · " + guestLabel(Number(select.value))
+      : t("missed");
   };
   const celebrate = () => {
     fillRecap();
-    $("r-err").textContent = "";
+    say("r-err", "");
     showThanks(true);
     thanks.focus({ preventScroll: true });
     thanks.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -420,7 +492,7 @@
 
   const sendToBackend = async () => {
     setBusy(true);
-    $("r-err").textContent = "Sending…";
+    say("r-err", "sending");
     try {
       const res = await fetch(CONFIG.rsvpEndpoint, {
         method: "POST",
@@ -436,7 +508,7 @@
       if (!res.ok) throw new Error(data.error);
       celebrate();
     } catch (err) {
-      $("r-err").textContent = ERRORS[err.message] || FAILED;
+      say("r-err", TEXT.en[err.message] ? err.message : "failed");
     } finally {
       setBusy(false);
     }
@@ -447,12 +519,12 @@
     if (CONFIG.rsvpEndpoint) {
       e.preventDefault();
       if (!guest) {
-        $("r-err").textContent = loadError || FAILED;
-        if (token && loadError === FAILED) loadInvite();
+        say("r-err", loadError || "failed");
+        if (token && loadError === "failed") loadInvite();
         return;
       }
       if (guest.closed) {
-        $("r-err").textContent = ERRORS.closed;
+        say("r-err", "closed");
         return;
       }
       if (!sending) sendToBackend();
@@ -460,17 +532,98 @@
     }
     if (!$("r-name").value.trim()) {
       e.preventDefault();
-      $("r-err").textContent = "Please add your name";
+      say("r-err", "addName");
       $("r-name").focus();
       return;
     }
     if (!CONFIG.whatsapp) {
       e.preventDefault();
-      $("r-err").textContent = "RSVP replies open soon";
+      say("r-err", "soon");
       return;
     }
-    $("r-err").textContent = "";
+    say("r-err", "");
   });
+
+  /* EN / AR toggle, added to both blocks */
+  // swaps an element's own text (icons and fields inside it are left alone)
+  const translated = [
+    ["#rsvp .label", "due"],
+    ["#rsvp .title", "rsvpTitle"],
+    ["#rsvp .lede", "rsvpLede"],
+    ['label[for="r-name"]', "dear"],
+    ["#rf legend", "attend"],
+    ["#r-yes", "yes", true],
+    ["#r-no", "no", true],
+    ['label[for="r-count"]', "count"],
+    ['label[for="r-msg"]', "msg"],
+    ["#r-send", "send"],
+    ["#gift .label", "gifts"],
+    ["#gift .title", "giftTitle"],
+    ["#gift .lede", "giftLede"],
+    ["#gift .tag .label", "account"],
+    ["#w-copy", "copy"],
+  ]
+    .map(([selector, key, useParent]) => {
+      let el = document.querySelector(selector);
+      if (useParent) el = el && el.parentNode;
+      const node =
+        el &&
+        [...el.childNodes].find(
+          (n) => n.nodeType === 3 && n.textContent.trim(),
+        );
+      return node && { node, key, en: node.textContent };
+    })
+    .filter(Boolean);
+
+  const cards = [...document.querySelectorAll("#rsvp .card, #gift .card")];
+  const toggles = cards.map((card) => {
+    const box = document.createElement("div");
+    box.className = "lang";
+    box.dir = "ltr";
+    box.innerHTML =
+      '<button type="button" data-lang="en">EN</button><button type="button" data-lang="ar" lang="ar">العربية</button>';
+    box.addEventListener("click", (e) => {
+      const chosen = e.target.dataset.lang;
+      if (chosen) setLang(chosen);
+    });
+    card.prepend(box);
+    return box;
+  });
+
+  const setLang = (next) => {
+    lang = next;
+    try {
+      localStorage.setItem("lang", lang);
+    } catch (e) {}
+    cards.forEach((card) => {
+      card.dir = lang === "ar" ? "rtl" : "ltr";
+      card.lang = lang;
+    });
+    toggles.forEach((box) =>
+      box
+        .querySelectorAll("button")
+        .forEach((btn) =>
+          btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang)),
+        ),
+    );
+    translated.forEach(({ node, key, en }) => {
+      node.textContent = lang === "ar" ? AR[key] : en;
+    });
+    $("r-name").placeholder = lang === "ar" ? AR.namePh : "Full name";
+    $("r-msg").placeholder = lang === "ar" ? AR.msgPh : "Your wishes…";
+    $("w-num").dir = "ltr";
+    thanks.querySelector(".title").textContent = t("thanks");
+    thanks.querySelector(".lede").textContent = t("received");
+    thanks.querySelector("button").textContent = t("change");
+    [...select.options].forEach((o) => (o.text = guestLabel(Number(o.value))));
+    fillRecap();
+    ["r-err", "w-done"].forEach((id) => {
+      const key = $(id).dataset.key;
+      if (key) $(id).textContent = t(key);
+    });
+  };
+  setLang(lang);
+
   if (CONFIG.rsvpEndpoint) loadInvite();
   refresh();
 
@@ -480,14 +633,14 @@
   if (CONFIG.whishNumber) $("w-num").textContent = CONFIG.whishNumber;
   $("w-copy").addEventListener("click", async () => {
     if (!CONFIG.whishNumber) {
-      $("w-done").textContent = "Number coming soon";
+      say("w-done", "numberSoon");
       return;
     }
     try {
       await navigator.clipboard.writeText(CONFIG.whishNumber);
-      $("w-done").textContent = "Copied";
+      say("w-done", "copied");
     } catch (err) {
-      $("w-done").textContent = "Press and hold the number to copy it";
+      say("w-done", "hold");
     }
   });
 })();
