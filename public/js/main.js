@@ -52,7 +52,7 @@
   });
   $("seal").addEventListener("click", startMusic);
 
-  /* countdown: a line sketch; the couple stand closer as the day nears, and "Play our story" shows the wedding: they meet, he lifts her, she raises her bouquet, Just Married */
+  /* countdown: a line sketch; the couple stand closer as the day nears, and the animation shows the wedding: they meet, he lifts her, she raises her bouquet, Just Married */
   const [y, m, d] = CONFIG.date.split("-").map(Number);
   const [hh, mm] = CONFIG.time.split(":").map(Number);
   const target = new Date(y, m - 1, d, hh, mm);
@@ -109,7 +109,8 @@
     if (married()) render(END - 400, 1);
     else render(null, progress());
   };
-  const play = () => {
+  // plays the story "times" times in a row, then stays at rest
+  const play = (times) => {
     if (playing) return;
     playing = true;
     const t0 = performance.now();
@@ -121,7 +122,8 @@
         return;
       }
       setTimeout(() => {
-        if (married()) {
+        // after the wedding day the last run stays on the final picture
+        if (married() && times === 1) {
           playing = false;
           return;
         }
@@ -131,12 +133,12 @@
           rest();
           scene.style.opacity = 1;
           playing = false;
+          if (times > 1) setTimeout(() => play(times - 1), 700);
         }, 520);
       }, 2600);
     };
     requestAnimationFrame(step);
   };
-  $("play").addEventListener("click", play);
   const tick = () => {
     const ms = Math.max(0, target - new Date());
     const days = ms / 86400000;
@@ -149,7 +151,7 @@
         ? "Hand in hand, at last"
         : days < 14
           ? "Almost there, just a few steps apart"
-          : "Every day brings us one step closer";
+          : "Every day brings us one step closer to forever";
   };
   rest();
   tick();
@@ -163,7 +165,7 @@
     (es) => {
       if (es[0].isIntersecting && started && !seen && !still) {
         seen = true;
-        setTimeout(play, 400);
+        setTimeout(() => play(3), 400);
       }
     },
     { threshold: 0.5 },
@@ -252,7 +254,7 @@
   const AR = {
     due: "يرجى الردّ قبل ١ حزيران",
     rsvpTitle: "تأكيد الحضور",
-    rsvpLede: "أرسلوا بضع كلمات للعروسين",
+    rsvpLede: "واتركوا بضع كلمات للعروسين",
     dear: "حضرة",
     namePh: "الاسم الكامل",
     attend: "هل ستحضرون؟",
