@@ -5,9 +5,16 @@ const SHEET_TAB = "Guests";
 const TOKEN_FORMAT = /^[A-Za-z0-9_-]{12,64}$/;
 const MAX_MESSAGE = 500;
 
+// two-letter country codes where your guests are, including yourself
+const ALLOWED_COUNTRIES = ["LB", "FR"];
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const country = request.cf?.country;
+    if (country && !ALLOWED_COUNTRIES.includes(country)) {
+      return new Response("Not available in your country", { status: 403 });
+    }
     try {
       if (url.pathname === "/api/health" && request.method === "GET") {
         return json({ ok: true });
@@ -18,7 +25,9 @@ export default {
       if (url.pathname === "/api/rsvp" && request.method === "POST") {
         return await postRsvp(request, env, ctx);
       }
-      return json({ error: "not_found" }, 404);
+      if (url.pathname.startsWith("/api/"))
+        return json({ error: "not_found" }, 404);
+      return env.ASSETS.fetch(request);
     } catch (err) {
       console.error(err.message); // visible in the Worker logs only
       return json({ error: "server_error" }, 500);
