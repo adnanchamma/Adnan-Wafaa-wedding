@@ -6,7 +6,7 @@ const TOKEN_FORMAT = /^[A-Za-z0-9_-]{12,64}$/;
 const MAX_MESSAGE = 500;
 
 // two-letter country codes where your guests are, including yourself
-const ALLOWED_COUNTRIES = ["LB"];
+const ALLOWED_COUNTRIES = ["LB", "FR"];
 
 export default {
   async fetch(request, env, ctx) {
