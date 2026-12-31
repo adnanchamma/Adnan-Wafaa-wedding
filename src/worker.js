@@ -7,6 +7,7 @@ const MAX_MESSAGE = 500;
 
 // two-letter country codes where your guests are, including yourself
 const ALLOWED_COUNTRIES = ["LB", "FR"];
+//const ALLOWED_COUNTRIES = ["LB", "FR", "CA", "AE", "DE"];
 
 export default {
   async fetch(request, env, ctx) {
